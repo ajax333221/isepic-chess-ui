@@ -2,7 +2,7 @@
 
 (function (windw, Ic) {
   var IcUi = (function () {
-    var _VERSION = '5.2.0';
+    var _VERSION = '5.2.1';
 
     var _CFG = {
       chessFont: 'merida',
@@ -197,12 +197,15 @@
     }
 
     function _restoreCheck(board) {
+      var king_elm;
+
       document.querySelectorAll('#ic_ui_board .ic_incheck').forEach(function (elm) {
         elm.classList.remove('ic_incheck');
       });
 
       if (_CFG.highlightChecks && board !== null && board.isCheck) {
-        document.getElementById('ic_ui_' + board[board.activeColor].kingBos).classList.add('ic_incheck');
+        king_elm = document.getElementById('ic_ui_' + board[board.activeColor].kingBos);
+        if (king_elm) king_elm.classList.add('ic_incheck');
       }
     }
 
@@ -836,14 +839,36 @@
     }
 
     function _animatePiece(from_bos, to_bos, piece_class, promotion_class) {
-      var temp, piece_elm, from_square, to_square, old_offset, new_offset, old_h, old_w;
+      var temp,
+        piece_elm,
+        from_square,
+        to_square,
+        old_offset,
+        new_offset,
+        old_h,
+        old_w,
+        from_holder,
+        to_holder,
+        board_elm;
 
       from_square = document.getElementById('ic_ui_' + from_bos);
       to_square = document.getElementById('ic_ui_' + to_bos);
+      board_elm = document.getElementById('ic_ui_board');
 
-      temp = from_square.querySelector(':scope > .ic_piece_holder').getBoundingClientRect();
+      if (!from_square || !to_square || !board_elm) {
+        return;
+      }
+
+      from_holder = from_square.querySelector(':scope > .ic_piece_holder');
+      to_holder = to_square.querySelector(':scope > .ic_piece_holder');
+
+      if (!from_holder || !to_holder) {
+        return;
+      }
+
+      temp = from_holder.getBoundingClientRect();
       old_offset = { top: temp.top, left: temp.left };
-      temp = to_square.querySelector(':scope > .ic_piece_holder').getBoundingClientRect();
+      temp = to_holder.getBoundingClientRect();
       new_offset = { top: temp.top, left: temp.left };
 
       old_h = from_square.offsetHeight;
@@ -851,8 +876,11 @@
 
       to_square.innerHTML = "<div class='" + ('ic_piece_holder' + piece_class) + "'></div>";
       piece_elm = to_square.querySelector(':scope > .ic_piece_holder');
+      if (!piece_elm) {
+        return;
+      }
       temp = piece_elm.cloneNode(true);
-      document.getElementById('ic_ui_board').appendChild(temp);
+      board_elm.appendChild(temp);
       piece_elm.style.display = 'none';
       piece_elm.className = 'ic_piece_holder' + (promotion_class || piece_class);
 
@@ -888,6 +916,7 @@
         centered_top,
         centered_left,
         target_square,
+        board_elm,
         old_y,
         old_x,
         limit_top,
@@ -907,14 +936,24 @@
       }
 
       target_square = document.getElementById('ic_ui_' + square_bos);
+      board_elm = document.getElementById('ic_ui_board');
+
+      if (!target_square || !board_elm) {
+        _DRAGGING_BOS = '';
+        return;
+      }
 
       piece_h = target_square.offsetHeight;
       piece_w = target_square.offsetWidth;
 
       piece_elm = target_square.querySelector(':scope > .ic_piece_holder');
+      if (!piece_elm) {
+        _DRAGGING_BOS = '';
+        return;
+      }
       piece_offset = { top: piece_elm.getBoundingClientRect().top, left: piece_elm.getBoundingClientRect().left };
       dragged_elm = piece_elm.cloneNode(true);
-      document.getElementById('ic_ui_board').appendChild(dragged_elm);
+      board_elm.appendChild(dragged_elm);
       piece_elm.classList.add('ic_drag_hidden');
       piece_elm.style.display = 'none';
 
@@ -1470,7 +1509,9 @@
             is_promotion_move,
             mock_move,
             is_legal_move,
-            cache_move_uci;
+            cache_move_uci,
+            sel_elm,
+            hl_elm;
 
           old_sel = _SELECTED_BOS;
           _cancelSelected();
@@ -1565,7 +1606,8 @@
                 }
 
                 if (_CFG.highlightSelected) {
-                  document.getElementById('ic_ui_' + current_bos).classList.add('ic_selected');
+                  sel_elm = document.getElementById('ic_ui_' + current_bos);
+                  if (sel_elm) sel_elm.classList.add('ic_selected');
                 }
 
                 if (_CFG.highlightLegalMoves) {
@@ -1579,7 +1621,8 @@
                       temp += ' ic_capture';
                     }
 
-                    document.getElementById('ic_ui_' + square.bos).classList.add(...temp.split(' '));
+                    hl_elm = document.getElementById('ic_ui_' + square.bos);
+                    if (hl_elm) hl_elm.classList.add(...temp.split(' '));
                   }
                 }
               }
@@ -1771,7 +1814,8 @@
             }
 
             _BOARD_TOOLTIP_TIMEOUT = setTimeout(function () {
-              document.getElementById('ic_ui_move_tooltip').classList.remove('tooltip_visible');
+              var tooltip_elm = document.getElementById('ic_ui_move_tooltip');
+              if (tooltip_elm) tooltip_elm.classList.remove('tooltip_visible');
             }, 150);
           }
         });
@@ -1779,12 +1823,15 @@
     }
 
     function _refreshActiveDot(active_is_black) {
+      var side_elm;
+
       document.querySelectorAll('#ic_ui_board .ic_w_color, #ic_ui_board .ic_b_color').forEach(function (elm) {
         elm.classList.remove('ic_w_color', 'ic_b_color');
       });
-      document
-        .querySelector('#ic_ui_board ' + (active_is_black ? '.ic_bside' : '.ic_wside'))
-        .classList.add(active_is_black ? 'ic_b_color' : 'ic_w_color');
+      side_elm = document.querySelector('#ic_ui_board ' + (active_is_black ? '.ic_bside' : '.ic_wside'));
+      if (side_elm) {
+        side_elm.classList.add(active_is_black ? 'ic_b_color' : 'ic_w_color');
+      }
     }
 
     function _refreshBoardTabs(board_name) {
@@ -1904,6 +1951,9 @@
       }
 
       board_ref = document.getElementById('ic_ui_board');
+      if (!board_ref) {
+        return;
+      }
       board_ref.className = new_class;
       board_ref.innerHTML = new_html;
 
@@ -1948,7 +1998,7 @@
     }
 
     function _refreshPieceClasses() {
-      var i, j, that, reset_class, current_square, square_class, square_elm;
+      var i, j, that, reset_class, current_square, square_class, square_elm, king_elm;
 
       that = this;
 
@@ -1960,13 +2010,16 @@
           square_class = square_class ? ' ic_' + square_class : '';
 
           square_elm = document.getElementById('ic_ui_' + current_square.bos);
-          square_elm.className = reset_class;
-          square_elm.innerHTML = "<div class='" + ('ic_piece_holder' + square_class) + "'></div>";
+          if (square_elm) {
+            square_elm.className = reset_class;
+            square_elm.innerHTML = "<div class='" + ('ic_piece_holder' + square_class) + "'></div>";
+          }
         }
       }
 
       if (_CFG.highlightChecks && that.isCheck) {
-        document.getElementById('ic_ui_' + that[that.activeColor].kingBos).classList.add('ic_incheck');
+        king_elm = document.getElementById('ic_ui_' + that[that.activeColor].kingBos);
+        if (king_elm) king_elm.classList.add('ic_incheck');
       }
     }
 
@@ -2280,7 +2333,7 @@
     //!---------------- board (this=apply)
 
     function refreshUi(animation_type, play_sounds) {
-      var that, temp, board_elm;
+      var that, temp, board_elm, fen_elm, promote_elm, from_lm_elm, to_lm_elm;
 
       that = this;
 
@@ -2312,8 +2365,10 @@
           }
         }
 
-        document.getElementById('ic_ui_fen').value = that.fen;
-        document.getElementById('ic_ui_promote').value = that.promoteTo;
+        fen_elm = document.getElementById('ic_ui_fen');
+        if (fen_elm) fen_elm.value = that.fen;
+        promote_elm = document.getElementById('ic_ui_promote');
+        if (promote_elm) promote_elm.value = that.promoteTo;
 
         _refreshDebug.apply(that, []);
         _refreshBoardTabs(that.boardName);
@@ -2360,8 +2415,10 @@
           }
 
           if (_CFG.highlightLastMove && that.currentMove !== 0) {
-            document.getElementById('ic_ui_' + that.moveList[that.currentMove].fromBos).classList.add('ic_lastmove');
-            document.getElementById('ic_ui_' + that.moveList[that.currentMove].toBos).classList.add('ic_lastmove');
+            from_lm_elm = document.getElementById('ic_ui_' + that.moveList[that.currentMove].fromBos);
+            to_lm_elm = document.getElementById('ic_ui_' + that.moveList[that.currentMove].toBos);
+            if (from_lm_elm) from_lm_elm.classList.add('ic_lastmove');
+            if (to_lm_elm) to_lm_elm.classList.add('ic_lastmove');
           }
 
           if (animation_type) {
