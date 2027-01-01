@@ -30,6 +30,7 @@ Valid options are:
 - **chessFont** - Default: `"merida"` (String)
 - **chessTheme** - Default: `"wood"` (String)
 - **boardLabels** - Default: `true` (Boolean)
+- **boardLabelsInside** - Default: `false` (Boolean). Show ranks on the left and files along the bottom inside the board when `boardLabels` is enabled.
 - **boardInteractions** - Default: `true` (Boolean)
 - **soundEffects** - Default: `true` (Boolean)
 - **pieceAnimations** - Default: `true` (Boolean)
