@@ -8,6 +8,7 @@
       chessFont: 'merida',
       chessTheme: 'wood',
       boardLabels: true,
+      boardLabelsInside: false,
       boardInteractions: true,
       soundEffects: true,
       pieceAnimations: true,
@@ -1871,6 +1872,8 @@
 
     function _refreshTable(is_rotated, is_labeled, is_interactive) {
       var i, j, temp, board_ref, rank_bos, current_bos, new_class, new_html;
+      const inside_labels = is_labeled && _CFG.boardLabelsInside;
+      const outside_labels = is_labeled && !inside_labels;
 
       temp = [];
 
@@ -1880,6 +1883,8 @@
 
       if (!is_labeled) {
         temp.push('ic_unlabeled');
+      } else if (inside_labels) {
+        temp.push('ic_labels_inside');
       }
 
       if (!is_interactive) {
@@ -1892,7 +1897,7 @@
       new_class = temp.join(' ');
       new_html = "<table cellpadding='0' cellspacing='0'>";
 
-      if (is_labeled) {
+      if (outside_labels) {
         new_html +=
           "<tr><td class='ic_label'></td><td class='ic_label'><div class='ic_char'><span>" +
           (is_rotated ? 'HGFEDCBA' : 'ABCDEFGH')
@@ -1907,12 +1912,15 @@
         rank_bos = is_rotated ? i + 1 : 8 - i;
         new_html += '<tr>';
 
-        if (is_labeled) {
+        if (outside_labels) {
           new_html += "<td class='ic_label'><div class='ic_char'><span>" + rank_bos + '</span></div></td>';
         }
 
         for (j = 0; j < 8; j++) {
           current_bos = Ic.toBos(is_rotated ? [7 - i, 7 - j] : [i, j]);
+          // Moves replace the piece holder, so keep coordinates on the square.
+          const rank_attr = inside_labels && j === 0 ? ` data-ic-rank="${rank_bos}"` : '';
+          const file_attr = inside_labels && i === 7 ? ` data-ic-file="${current_bos[0].toUpperCase()}"` : '';
           new_html +=
             "<td id='" +
             ('ic_ui_' + current_bos) +
@@ -1920,17 +1928,20 @@
             ((i + j) % 2 ? 'ic_bs' : 'ic_ws') +
             "' data-bos='" +
             current_bos +
-            "'><div class='ic_piece_holder'></div></td>";
+            "'" +
+            rank_attr +
+            file_attr +
+            "><div class='ic_piece_holder'></div></td>";
         }
 
-        if (is_labeled) {
+        if (outside_labels) {
           new_html += "<td class='ic_label'><div class='ic_char'><span>" + rank_bos + '</span></div></td>';
         }
 
         new_html += '</tr>';
       }
 
-      if (is_labeled) {
+      if (outside_labels) {
         new_html +=
           "<tr><td class='ic_label'></td><td class='ic_label'><div class='ic_char'><span>" +
           (is_rotated ? 'HGFEDCBA' : 'ABCDEFGH')
@@ -2355,6 +2366,7 @@
             !board_elm.innerHTML ||
             board_elm.classList.contains('ic_rotated') !== that.isRotated ||
             board_elm.classList.contains('ic_unlabeled') === _CFG.boardLabels ||
+            board_elm.classList.contains('ic_labels_inside') !== (_CFG.boardLabels && _CFG.boardLabelsInside) ||
             board_elm.classList.contains('ic_frozen') === _CFG.boardInteractions ||
             !board_elm.classList.contains('ic_font_' + _chessFontHelper(_CFG.chessFont)) ||
             !board_elm.classList.contains('ic_theme_' + _chessThemeHelper(_CFG.chessTheme)) ||

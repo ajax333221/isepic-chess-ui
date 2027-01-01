@@ -387,6 +387,45 @@
   background-image: url('./images/chess-fonts/isepic/wk.png');
 }
 
+#ic_ui_board.ic_labels_inside {
+  container-type: inline-size;
+}
+
+#ic_ui_board [data-ic-rank],
+#ic_ui_board [data-ic-file] {
+  position: relative;
+}
+
+#ic_ui_board [data-ic-rank]::before,
+#ic_ui_board [data-ic-file]::after {
+  position: absolute;
+  pointer-events: none;
+  font-size: 1.6vmin;
+  font-size: clamp(7px, 2.1cqi, 16px);
+  font-weight: bold;
+  line-height: 1;
+  color: #222;
+  text-shadow: 0 0 2px #fff;
+}
+
+#ic_ui_board .ic_bs[data-ic-rank]::before,
+#ic_ui_board .ic_bs[data-ic-file]::after {
+  color: #fff;
+  text-shadow: 0 0 2px #222;
+}
+
+#ic_ui_board [data-ic-rank]::before {
+  content: attr(data-ic-rank);
+  top: 3%;
+  left: 4%;
+}
+
+#ic_ui_board [data-ic-file]::after {
+  content: attr(data-ic-file);
+  bottom: 3%;
+  right: 4%;
+}
+
 .ic_ui_board .ic_label {
   font-size: 2.2vmin;
   font-weight: bold;
